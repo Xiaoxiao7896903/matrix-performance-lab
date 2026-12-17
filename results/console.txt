@@ -1,0 +1,5 @@
+Known-answer 2x2 test: PASS
+N=64: median ijk 0.071 ms, ikj 0.093 ms, speedup 0.77x
+N=128: median ijk 1.012 ms, ikj 0.865 ms, speedup 1.17x
+N=256: median ijk 8.850 ms, ikj 6.522 ms, speedup 1.36x
+N=512: median ijk 83.828 ms, ikj 43.645 ms, speedup 1.92x

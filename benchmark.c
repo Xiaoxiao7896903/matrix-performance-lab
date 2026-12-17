@@ -40,7 +40,29 @@ static int compare_double(const void *a, const void *b) {
     return (x > y) - (x < y);
 }
 
+/* Independent known-answer test:
+ * [[1,2],[3,4]] x [[5,6],[7,8]] = [[19,22],[43,50]]. */
+static int test_known_answer(void) {
+    const int n = 2;
+    const float a[4] = {1, 2, 3, 4};
+    const float b[4] = {5, 6, 7, 8};
+    const float expected[4] = {19, 22, 43, 50};
+    float c[4];
+    int ok = 1;
+    memset(c, 0, sizeof(c));
+    matmul_ijk(n, a, b, c);
+    for (int i = 0; i < 4; ++i)
+        if (c[i] != expected[i]) ok = 0;
+    memset(c, 0, sizeof(c));
+    matmul_ikj(n, a, b, c);
+    for (int i = 0; i < 4; ++i)
+        if (c[i] != expected[i]) ok = 0;
+    fprintf(stderr, "Known-answer 2x2 test: %s\n", ok ? "PASS" : "FAIL");
+    return ok;
+}
+
 int main(void) {
+    if (!test_known_answer()) return 3;
     int sizes[] = {64, 128, 256, 512};
     puts("n,trial,ijk_ms,ikj_ms,correct");
     for (size_t s = 0; s < sizeof(sizes)/sizeof(sizes[0]); ++s) {
