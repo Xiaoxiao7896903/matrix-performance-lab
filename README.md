@@ -1,8 +1,8 @@
-# Matrix multiplication performance lab
+# 矩阵乘法性能实验
 
-A CPU-only introductory AI systems experiment. Compare two implementations of the same matrix multiplication, not different AI models or hardware. Starter code supplied for learning; students should understand, modify, execute and document their own work.
+这是一个仅使用 CPU 的 AI 系统入门实验。本项目比较同一个矩阵乘法的两种 C 语言实现，而不是比较不同的 AI 模型或硬件。初始代码用于学习，学生应当理解、修改、运行并记录自己的实验工作。
 
-## Run in GitHub Codespaces (Linux)
+## 运行方式（Linux）
 
 ```bash
 mkdir -p results
@@ -19,29 +19,31 @@ python -m pip install matplotlib
 python plot.py
 ```
 
-Inspect `results/raw.csv`, `summary.csv`, `runtime.png`, `environment.txt`, and `console.txt`. Do not commit the virtual environment or executable. Stop the Codespace after saving/committing work.
+请查看 `results/raw.csv`、`summary.csv`、`runtime.png`、`environment.txt` 和 `console.txt`。不要提交虚拟环境或可执行文件。保存或提交完实验工作后，请停止开发环境以节省资源。
 
-## Student tasks
+## 学生任务
 
-1. Explain both loop orders. Trace a 2x2 example by hand. Add a small independently known test (e.g. [[1,2],[3,4]] x [[5,6],[7,8]] = [[19,22],[43,50]]).
-2. Run the experiment yourself. The same deterministic inputs and compiler settings are used for both versions. Five trials, one warm-up, alternating order, median runtime. Initialization/reset excluded from timing. Each trial compares results; this is not a substitute for the independent known test.
-3. Record CPU, compiler, flags, date, and results; explain any unexpected outcomes. Cloud CPU timings can fluctuate. Do not claim a fixed speedup or direct GPU/NPU results.
-4. Explain row-major storage and locality: in i-j-k, B is traversed down a column in the inner loop; in i-k-j, B and C are traversed along rows. The changed access pattern may improve cache locality and compiler vectorization, without reducing asymptotic arithmetic complexity. No cache-miss measurements are made by this starter.
-5. Optional: test a different compiler flag in a separate labeled run, or add a blocked version. Keep conditions comparable.
+1. 解释两种循环顺序，并手算一个 2x2 示例。添加一个独立的小型已知答案测试（例如 [[1,2],[3,4]] x [[5,6],[7,8]] = [[19,22],[43,50]]）。
+2. 自己运行实验。两种实现使用相同的确定性输入和编译设置，每个矩阵规模进行 5 次试验，两种实现各预热 1 次，交替执行两种实现，统计中位数耗时。初始化与结果清零不计入计时。每次试验都会比较两种实现的结果；但这不能替代独立的已知答案测试。
+3. 记录 CPU、编译器、编译参数、日期和实验结果；解释任何异常现象。不同环境下的 CPU 计时可能波动。不要声称固定的加速比，也不要声称直接的 GPU/NPU 加速结果。
+4. 解释行优先存储与局部性：在 i-j-k 中，内层循环沿 B 的列方向访问；在 i-k-j 中，B 和 C 都沿行方向访问。改变访存模式可能改善缓存局部性和编译器向量化效果，但不会降低渐近计算复杂度。本初始工程不测量缓存未命中率。
+5. 可选任务：在单独标记的运行中测试不同的编译器参数，或添加一个分块（Tiling）版本。请保持实验条件可比。
 
-## Report (fill with actual observations)
+## 实验报告（根据实际观察填写）
 
-- Date / environment: 2026-12-17 (UTC), Linux x86_64, Intel(R) Core(TM) i9-14900HX (16 logical CPUs), gcc 14.2.0, compile flag `gcc -O2 -std=c11 benchmark.c -o benchmark`; details saved in `results/environment.txt`.
-- What I implemented or modified: 修复了 `benchmark.c` 中 `now()` 后多余的字符；新增独立已知答案测试 `test_known_answer()`，对 i-j-k 和 i-k-j 两种实现分别用 2x2 矩阵 [[1,2],[3,4]] x [[5,6],[7,8]] 验证输出 [[19,22],[43,50]]。手工推算：C[0][0]=1x5+2x7=19，C[0][1]=1x6+2x8=22，C[1][0]=3x5+4x7=43，C[1][1]=3x6+4x8=50。i-j-k 为外层 i、中层 j、内层 k；i-k-j 为外层 i、中层 k、内层 j，两者数学上等价，仅循环顺序不同。
-- Correctness check: 独立 2x2 已知答案测试对两种实现均通过（PASS）；每次试验逐元素比较 i-j-k 与 i-k-j 的完整结果，所有矩阵规模（64/128/256/512）的 5 次试验均为 `correct=yes`。
-- Results and speedup (baseline median / alternative median):
+- 日期 / 环境：2026-12-17（UTC），Linux x86_64，Intel(R) Core(TM) i9-14900HX（16 个逻辑 CPU），gcc 14.2.0，编译参数 `gcc -O2 -std=c11 benchmark.c -o benchmark`；详细信息保存在 `results/environment.txt`。
+- 实现或修改内容：修复了 `benchmark.c` 中 `now()` 后多余的字符；新增独立已知答案测试 `test_known_answer()`，对 i-j-k 和 i-k-j 两种实现分别用 2x2 矩阵 [[1,2],[3,4]] x [[5,6],[7,8]] 验证输出 [[19,22],[43,50]]。手工推算：C[0][0]=1x5+2x7=19，C[0][1]=1x6+2x8=22，C[1][0]=3x5+4x7=43，C[1][1]=3x6+4x8=50。i-j-k 为外层 i、中层 j、内层 k；i-k-j 为外层 i、中层 k、内层 j，两者数学上等价，仅循环顺序不同。
+- 正确性检查：独立 2x2 已知答案测试对两种实现均通过（PASS）；每次试验逐元素比较 i-j-k 与 i-k-j 的完整结果，所有矩阵规模（64/128/256/512）的 5 次试验均为 `correct=yes`。
+- 实验结果与加速比（基线中位数 / 优化实现中位数）：
   | N | i-j-k 中位数 (ms) | i-k-j 中位数 (ms) | 加速比 |
   |---|---|---|---|
-  | 64 | 0.071 | 0.093 | 0.77x |
-  | 128 | 1.012 | 0.865 | 1.17x |
-  | 256 | 8.850 | 6.522 | 1.36x |
-  | 512 | 83.828 | 43.645 | 1.92x |
-- Explanation and limitations: 普通二维数组按行优先存储。i-j-k 的内层循环沿 k 遍历 B 的列，访问 `B[k*n+j]` 时地址跨步为 n，空间局部性差，容易造成缓存未命中；i-k-j 的内层循环沿 j 遍历 B 和 C 的行，地址连续，空间局部性和编译器向量化机会更好。两种实现的渐近复杂度均为 O(n^3)，并没有减少计算量，改变的是访存模式。本次未直接测量缓存未命中率，缓存解释是基于理论的分析而非直接实验证据；小规模 N=64 时 i-k-j 反而略慢（0.77x），可能与循环开销、编译器优化和计时波动有关；云端/本机负载和 CPU 状态会使计时结果波动，不应据此声称固定加速比或 GPU/NPU 加速。
-- What I would try next: 尝试矩阵转置（B^T 后按行访问）、分块矩阵乘法（Tiling）以提升缓存复用，并使用 `perf` 等工具测量缓存未命中率；在条件一致的前提下对比 `-O3`/`-march=native` 等编译选项，或尝试 OpenMP 并行化。
+  | 64 | 0.071237 | 0.092728 | 0.7682 |
+  | 128 | 1.012253 | 0.865125 | 1.1701 |
+  | 256 | 8.849634 | 6.522234 | 1.3568 |
+  | 512 | 83.828179 | 43.644567 | 1.9207 |
 
-This starter is not a completed student achievement or a claim of hardware acceleration.
+  加速比按未舍入的中位数耗时计算。
+- 解释与局限性：普通二维数组按行优先存储。i-j-k 的内层循环沿 k 遍历 B 的列，访问 `B[k*n+j]` 时元素跨步为 n（即 4n 字节），空间局部性差，容易造成缓存未命中；i-k-j 的内层循环沿 j 遍历 B 和 C 的行，地址连续，空间局部性更好，也可能更有利于编译器向量化。两种实现的渐近复杂度均为 O(n^3)，并没有减少计算量，改变的是访存模式。本次没有直接测量缓存未命中率，缓存解释基于理论分析而非直接实验证据；小规模 N=64 时 i-k-j 反而略慢（0.77x），可能与循环开销、编译器优化和计时波动有关；系统负载以及 CPU 频率/调度状态会使计时结果波动，不应据此声称固定加速比或 GPU/NPU 加速。
+- 后续尝试方向：尝试矩阵转置（B^T 后按行访问）、分块矩阵乘法（Tiling）以提升缓存复用，并使用 `perf` 等工具测量缓存未命中率；在条件一致的前提下对比 `-O3`/`-march=native` 等编译选项，或尝试 OpenMP 并行化。
+
+本初始工程不代表已完成的优秀学生成果，也不构成对硬件加速的宣称。
